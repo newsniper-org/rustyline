@@ -19,6 +19,13 @@
 #![warn(missing_docs)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(not(feature = "std"), no_std)]
+// Many items in this crate are used only from std-only code paths
+// (`Editor::readline`, tty layer, `State`, ...). In `--no-default-features`
+// alloc-only builds those code paths are gated out, leaving the items
+// referenced from nowhere; the compiler then warns about unused imports and
+// dead code. The items are still part of the crate's public/internal API for
+// std consumers, so we suppress those two lints just for alloc-only builds.
+#![cfg_attr(not(feature = "std"), allow(dead_code, unused_imports))]
 
 extern crate alloc;
 
