@@ -2,11 +2,12 @@
 use log::debug;
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use super::Result;
 use crate::highlight::CmdKind;
 use crate::keys::{KeyCode as K, KeyEvent, KeyEvent as E, Modifiers as M};
+#[cfg(feature = "std")]
 use crate::tty::{self, RawReader, Term, Terminal};
 use crate::{Config, EditMode};
 #[cfg(feature = "custom-bindings")]
@@ -406,6 +407,7 @@ pub trait Refresher {
     fn external_print(&mut self, msg: String) -> Result<()>;
 }
 
+#[cfg(feature = "std")]
 impl<'b> InputState<'b> {
     pub fn new(config: &Config, custom_bindings: &'b Bindings) -> Self {
         Self {
@@ -1137,6 +1139,7 @@ impl<'b> InputState<'b> {
 }
 
 #[cfg(feature = "custom-bindings")]
+#[cfg(feature = "std")]
 impl InputState<'_> {
     /// Application customized binding
     fn custom_binding(
@@ -1194,7 +1197,7 @@ impl InputState<'_> {
     }
 }
 
-#[cfg(not(feature = "custom-bindings"))]
+#[cfg(all(feature = "std", not(feature = "custom-bindings")))]
 impl<'b> InputState<'b> {
     fn custom_binding(&self, _: &dyn Refresher, _: &Event, _: RepeatCount, _: bool) -> Option<Cmd> {
         None

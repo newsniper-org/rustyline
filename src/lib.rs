@@ -22,12 +22,13 @@
 
 extern crate alloc;
 
-// Bring alloc's String/Vec/Box and the format!/vec! macros into scope under
-// `no_std` builds. Under `std` builds, these are already in scope via the
-// standard prelude, so we skip the import to avoid `unused_imports`.
+// Bring alloc's String/Vec/Box, the format!/vec! macros, and ToOwned into
+// scope under `no_std` builds. Under `std` builds, these are already in scope
+// via the standard prelude, so we skip the import to avoid `unused_imports`.
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
 use alloc::{
+    borrow::ToOwned,
     boxed::Box,
     format,
     string::{String, ToString},
@@ -37,9 +38,11 @@ use alloc::{
 
 #[cfg(feature = "custom-bindings")]
 mod binding;
+#[cfg(feature = "std")]
 mod command;
 pub mod completion;
 pub mod config;
+#[cfg(feature = "std")]
 mod edit;
 pub mod error;
 pub mod highlight;
@@ -53,6 +56,7 @@ pub mod line_buffer;
 mod prompt;
 #[cfg(feature = "with-sqlite-history")]
 pub mod sqlite_history;
+#[cfg(feature = "std")]
 mod tty;
 mod undo;
 pub mod validate;
@@ -68,12 +72,14 @@ use log::debug;
 #[cfg(feature = "derive")]
 pub use rustyline_derive::{Completer, Helper, Highlighter, Hinter, Validator};
 
+#[cfg(feature = "std")]
 use crate::tty::{Buffer, RawMode as _, RawReader as _, Renderer as _, Term, Terminal};
 
 #[cfg(feature = "custom-bindings")]
 pub use crate::binding::{ConditionalEventHandler, Event, EventContext, EventHandler};
 use crate::completion::{longest_common_prefix, Candidate, Completer};
 pub use crate::config::{Behavior, ColorMode, CompletionType, Config, EditMode, HistoryDuplicates};
+#[cfg(feature = "std")]
 use crate::edit::{RefreshKind, State};
 use crate::error::ReadlineError;
 use crate::highlight::{CmdKind, Highlighter};
@@ -86,6 +92,7 @@ use crate::kill_ring::KillRing;
 pub use crate::layout::GraphemeClusterMode;
 use crate::layout::Unit;
 pub use crate::prompt::Prompt;
+#[cfg(feature = "std")]
 pub use crate::tty::ExternalPrinter;
 pub use crate::undo::Changeset;
 use crate::validate::Validator;
@@ -94,6 +101,7 @@ use crate::validate::Validator;
 pub type Result<T> = result::Result<T, ReadlineError>;
 
 /// Completes the line/word
+#[cfg(feature = "std")]
 fn complete_line<H: Helper, P: Prompt + ?Sized>(
     rdr: &mut <Terminal as Term>::Reader,
     s: &mut State<'_, '_, H, P>,
@@ -288,6 +296,7 @@ fn complete_line<H: Helper, P: Prompt + ?Sized>(
 }
 
 /// Completes the current hint
+#[cfg(feature = "std")]
 fn complete_hint_line<H: Helper, P: Prompt + ?Sized>(s: &mut State<'_, '_, H, P>) -> Result<()> {
     let Some(hint) = s.hint.as_ref() else {
         return Ok(());
@@ -303,6 +312,7 @@ fn complete_hint_line<H: Helper, P: Prompt + ?Sized>(s: &mut State<'_, '_, H, P>
     s.refresh_line()
 }
 
+#[cfg(feature = "std")]
 fn page_completions<C: Candidate, H: Helper, P: Prompt + ?Sized>(
     rdr: &mut <Terminal as Term>::Reader,
     s: &mut State<'_, '_, H, P>,
@@ -383,6 +393,7 @@ fn page_completions<C: Candidate, H: Helper, P: Prompt + ?Sized>(
 }
 
 /// Incremental search
+#[cfg(feature = "std")]
 fn reverse_incremental_search<H: Helper, I: History, P: Prompt + ?Sized>(
     rdr: &mut <Terminal as Term>::Reader,
     s: &mut State<'_, '_, H, P>,
@@ -466,8 +477,10 @@ fn reverse_incremental_search<H: Helper, I: History, P: Prompt + ?Sized>(
     Ok(Some(cmd))
 }
 
+#[cfg(feature = "std")]
 struct Guard<'m>(&'m tty::Mode);
 
+#[cfg(feature = "std")]
 #[expect(unused_must_use)]
 impl Drop for Guard<'_> {
     fn drop(&mut self) {
@@ -477,6 +490,7 @@ impl Drop for Guard<'_> {
 }
 
 // Helper to handle backspace characters in a direct input
+#[cfg(feature = "std")]
 fn apply_backspace_direct(input: &str) -> String {
     // Setup the output buffer
     // No '\b' in the input in the common case, so set the capacity to the input
@@ -606,6 +620,7 @@ impl<'h> Context<'h> {
 
 /// Line editor
 #[must_use]
+#[cfg(feature = "std")]
 pub struct Editor<H: Helper, I: History> {
     term: Terminal,
     buffer: Option<Buffer>,
@@ -617,8 +632,10 @@ pub struct Editor<H: Helper, I: History> {
 }
 
 /// Default editor with no helper and `DefaultHistory`
+#[cfg(feature = "std")]
 pub type DefaultEditor = Editor<(), DefaultHistory>;
 
+#[cfg(feature = "std")]
 impl<H: Helper> Editor<H, DefaultHistory> {
     /// Create an editor with the default configuration
     pub fn new() -> Result<Self> {
@@ -632,6 +649,7 @@ impl<H: Helper> Editor<H, DefaultHistory> {
     }
 }
 
+#[cfg(feature = "std")]
 impl<H: Helper, I: History> Editor<H, I> {
     /// Create an editor with a custom history impl.
     pub fn with_history(config: Config, history: I) -> Result<Self> {
@@ -962,6 +980,7 @@ impl<H: Helper, I: History> Editor<H, I> {
     }
 }
 
+#[cfg(feature = "std")]
 impl<H: Helper, I: History> config::Configurer for Editor<H, I> {
     fn config_mut(&mut self) -> &mut Config {
         &mut self.config
@@ -983,6 +1002,7 @@ impl<H: Helper, I: History> config::Configurer for Editor<H, I> {
     }
 }
 
+#[cfg(feature = "std")]
 impl<H: Helper, I: History> fmt::Debug for Editor<H, I> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Editor")
@@ -992,11 +1012,13 @@ impl<H: Helper, I: History> fmt::Debug for Editor<H, I> {
     }
 }
 
+#[cfg(feature = "std")]
 struct Iter<'a, H: Helper, I: History> {
     editor: &'a mut Editor<H, I>,
     prompt: &'a str,
 }
 
+#[cfg(feature = "std")]
 impl<H: Helper, I: History> Iterator for Iter<'_, H, I> {
     type Item = Result<String>;
 

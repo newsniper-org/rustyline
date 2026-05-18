@@ -5,7 +5,7 @@ use crate::Context;
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 /// A hint returned by Hinter
 pub trait Hint {

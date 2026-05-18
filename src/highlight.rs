@@ -5,7 +5,7 @@ use alloc::borrow::Cow::{self, Borrowed, Owned};
 use core::cell::Cell;
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 /// Describe which kind of action has been triggering the call to
 /// [`Highlighter`].

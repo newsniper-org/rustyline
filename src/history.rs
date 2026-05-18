@@ -17,7 +17,7 @@ use std::time::SystemTime;
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use super::Result;
 use crate::config::{Config, HistoryDuplicates};

@@ -7,7 +7,7 @@ use std::path::{self, Path};
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use crate::line_buffer::LineBuffer;
 use crate::{Context, Result};
@@ -111,6 +111,7 @@ use alloc::sync::Arc;
 box_completer! { Box Rc Arc }
 
 /// A `Completer` for file and folder names.
+#[cfg(feature = "std")]
 pub struct FilenameCompleter {
     break_chars: fn(char) -> bool,
     double_quotes_special_chars: fn(char) -> bool,
@@ -155,6 +156,7 @@ pub enum Quote {
     None,
 }
 
+#[cfg(feature = "std")]
 impl FilenameCompleter {
     /// Constructor
     #[must_use]
@@ -206,12 +208,14 @@ impl FilenameCompleter {
     }
 }
 
+#[cfg(feature = "std")]
 impl Default for FilenameCompleter {
     fn default() -> Self {
         Self::new()
     }
 }
 
+#[cfg(feature = "std")]
 impl Completer for FilenameCompleter {
     type Candidate = Pair;
 
@@ -284,6 +288,7 @@ pub fn escape(
     result
 }
 
+#[cfg(feature = "std")]
 fn filename_complete(
     path: &str,
     esc_char: Option<char>,

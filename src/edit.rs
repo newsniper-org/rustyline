@@ -6,7 +6,7 @@ use unicode_segmentation::UnicodeSegmentation as _;
 
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use super::{Context, Helper, Prompt, Result};
 use crate::error::{ReadlineError, Signal};

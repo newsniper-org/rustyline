@@ -1,6 +1,6 @@
 #[cfg(not(feature = "std"))]
 #[allow(unused_imports)]
-use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+use alloc::{borrow::ToOwned, boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 /// Provide two versions of the prompt:
 /// - the `raw` version used when `stdout` is not a tty, or when the terminal is
