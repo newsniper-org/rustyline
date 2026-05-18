@@ -1,7 +1,13 @@
 //! Completion API
-use std::borrow::Cow::{self, Borrowed, Owned};
+use alloc::borrow::Cow::{self, Borrowed, Owned};
+#[cfg(feature = "std")]
 use std::fs;
+#[cfg(feature = "std")]
 use std::path::{self, Path};
+
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use crate::line_buffer::LineBuffer;
 use crate::{Context, Result};
@@ -100,8 +106,8 @@ macro_rules! box_completer {
 }
 
 use crate::undo::Changeset;
-use std::rc::Rc;
-use std::sync::Arc;
+use alloc::rc::Rc;
+use alloc::sync::Arc;
 box_completer! { Box Rc Arc }
 
 /// A `Completer` for file and folder names.
@@ -286,6 +292,7 @@ fn filename_complete(
 ) -> Vec<Pair> {
     #[cfg(feature = "with-dirs")]
     use home::home_dir;
+    #[cfg(feature = "std")]
     use std::env::current_dir;
 
     let sep = path::MAIN_SEPARATOR;
@@ -612,11 +619,11 @@ mod tests {
         }
         struct RcCmp;
         impl Completer for RcCmp {
-            type Candidate = std::rc::Rc<str>;
+            type Candidate = alloc::rc::Rc<str>;
         }
         struct ArcCmp;
         impl Completer for ArcCmp {
-            type Candidate = std::sync::Arc<str>;
+            type Candidate = alloc::sync::Arc<str>;
         }
     }
 

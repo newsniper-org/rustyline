@@ -1,4 +1,4 @@
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 
 /// Tell how grapheme clusters are supported / rendered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,7 +19,7 @@ impl GraphemeClusterMode {
     }
 
     /// Use environment variables to guess current mode
-    #[cfg(not(test))]
+    #[cfg(all(not(test), feature = "std"))]
     pub fn from_env() -> Self {
         let gcm = match std::env::var("TERM_PROGRAM").as_deref() {
             Ok("Apple_Terminal") => GraphemeClusterMode::Unicode,
@@ -33,6 +33,12 @@ impl GraphemeClusterMode {
         };
         log::debug!(target: "rustyline", "GraphemeClusterMode: {gcm:?}");
         gcm
+    }
+
+    /// no_std fallback — environment unavailable, use default heuristic
+    #[cfg(all(not(test), not(feature = "std")))]
+    pub fn from_env() -> Self {
+        GraphemeClusterMode::WcWidth
     }
 
     /// Grapheme with / number of columns

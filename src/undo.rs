@@ -6,6 +6,10 @@ use crate::line_buffer::{ChangeListener, DeleteListener, Direction, LineBuffer, 
 use log::debug;
 use unicode_segmentation::UnicodeSegmentation as _;
 
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+
 enum Change {
     Begin,
     End,

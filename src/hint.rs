@@ -3,6 +3,10 @@
 use crate::history::SearchDirection;
 use crate::Context;
 
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+
 /// A hint returned by Hinter
 pub trait Hint {
     /// Text to display when hint is active

@@ -4,6 +4,10 @@ use log::debug;
 use core::fmt;
 use unicode_segmentation::UnicodeSegmentation as _;
 
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+
 use super::{Context, Helper, Prompt, Result};
 use crate::error::{ReadlineError, Signal};
 use crate::highlight::{CmdKind, Highlighter};

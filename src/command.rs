@@ -1,4 +1,7 @@
 use crate::complete_hint_line;
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 use crate::config::Config;
 use crate::edit::State;
 use crate::error;

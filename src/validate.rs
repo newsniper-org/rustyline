@@ -2,6 +2,9 @@
 
 use crate::keymap::Invoke;
 use crate::Result;
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 /// Input validation result
 #[non_exhaustive]

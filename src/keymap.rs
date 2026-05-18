@@ -1,5 +1,8 @@
 //! Bindings from keys to command for Emacs and Vi modes
 use log::debug;
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 use super::Result;
 use crate::highlight::CmdKind;

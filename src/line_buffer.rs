@@ -8,6 +8,10 @@ use core::iter;
 use core::ops::{Deref, Index as _, Range};
 use unicode_segmentation::UnicodeSegmentation as _;
 
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
+
 /// Default maximum buffer size for the line read
 pub(crate) const MAX_LINE: usize = 4096;
 pub(crate) const INDENT: &str = "                                ";

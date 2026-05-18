@@ -22,6 +22,19 @@
 
 extern crate alloc;
 
+// Bring alloc's String/Vec/Box and the format!/vec! macros into scope under
+// `no_std` builds. Under `std` builds, these are already in scope via the
+// standard prelude, so we skip the import to avoid `unused_imports`.
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
+
 #[cfg(feature = "custom-bindings")]
 mod binding;
 mod command;
@@ -46,7 +59,9 @@ pub mod validate;
 
 use core::fmt;
 use core::result;
+#[cfg(feature = "std")]
 use std::io::{self, BufRead, Write};
+#[cfg(feature = "std")]
 use std::path::Path;
 
 use log::debug;
@@ -294,7 +309,7 @@ fn page_completions<C: Candidate, H: Helper, P: Prompt + ?Sized>(
     input_state: &mut InputState,
     candidates: &[C],
 ) -> Result<Option<Cmd>> {
-    use std::cmp;
+    use core::cmp;
 
     let min_col_pad = 2;
     let cols = s.out.get_columns();
@@ -488,6 +503,7 @@ fn apply_backspace_direct(input: &str) -> String {
     out
 }
 
+#[cfg(feature = "std")]
 fn readline_direct(
     mut reader: impl BufRead,
     mut writer: impl Write,
@@ -640,6 +656,7 @@ impl<H: Helper, I: History> Editor<H, I> {
     /// terminal.
     /// Otherwise (e.g., if `stdin` is a pipe or the terminal is not supported),
     /// it uses file-style interaction.
+    #[cfg(feature = "std")]
     pub fn readline<P: Prompt + ?Sized>(&mut self, prompt: &P) -> Result<String> {
         self.readline_with(prompt, None)
     }
@@ -651,6 +668,7 @@ impl<H: Helper, I: History> Editor<H, I> {
     /// The string on the left of the tuple is what will appear to the left of
     /// the cursor and the string on the right is what will appear to the
     /// right of the cursor.
+    #[cfg(feature = "std")]
     pub fn readline_with_initial<P: Prompt + ?Sized>(
         &mut self,
         prompt: &P,
@@ -659,6 +677,7 @@ impl<H: Helper, I: History> Editor<H, I> {
         self.readline_with(prompt, Some(initial))
     }
 
+    #[cfg(feature = "std")]
     fn readline_with<P: Prompt + ?Sized>(
         &mut self,
         prompt: &P,
@@ -813,16 +832,19 @@ impl<H: Helper, I: History> Editor<H, I> {
     }
 
     /// Load the history from the specified file.
+    #[cfg(feature = "std")]
     pub fn load_history<P: AsRef<Path> + ?Sized>(&mut self, path: &P) -> Result<()> {
         self.history.load(path.as_ref())
     }
 
     /// Save the history in the specified file.
+    #[cfg(feature = "std")]
     pub fn save_history<P: AsRef<Path> + ?Sized>(&mut self, path: &P) -> Result<()> {
         self.history.save(path.as_ref())
     }
 
     /// Append new entries in the specified file.
+    #[cfg(feature = "std")]
     pub fn append_history<P: AsRef<Path> + ?Sized>(&mut self, path: &P) -> Result<()> {
         self.history.append(path.as_ref())
     }

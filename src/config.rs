@@ -1,6 +1,6 @@
 //! Customize line editor
 use crate::{layout::GraphemeClusterMode, Result};
-use std::default::Default;
+use core::default::Default;
 
 /// User preferences
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -153,6 +153,7 @@ impl Config {
     /// environment variable is set.
     #[must_use]
     pub fn color_mode(&self) -> ColorMode {
+        #[cfg(feature = "std")]
         if self.color_mode == ColorMode::Enabled
             && std::env::var_os("NO_COLOR").is_some_and(|os| !os.is_empty())
         {

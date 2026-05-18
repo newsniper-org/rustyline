@@ -1,5 +1,8 @@
 //! Kill Ring management
 use crate::line_buffer::{DeleteListener, Direction};
+#[cfg(not(feature = "std"))]
+#[allow(unused_imports)]
+use alloc::{boxed::Box, format, string::{String, ToString}, vec, vec::Vec};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Action {
