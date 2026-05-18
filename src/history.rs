@@ -5,11 +5,12 @@ use log::{debug, warn};
 use alloc::borrow::Cow;
 use alloc::collections::vec_deque;
 use alloc::collections::VecDeque;
+use core::ops::Index;
 #[cfg(feature = "with-file-history")]
 use std::fs::{File, OpenOptions};
 #[cfg(feature = "with-file-history")]
 use std::io::SeekFrom;
-use std::ops::Index;
+#[cfg(feature = "std")]
 use std::path::Path;
 #[cfg(feature = "with-file-history")]
 use std::time::SystemTime;
@@ -121,16 +122,19 @@ pub trait History {
     /// Save the history in the specified file.
     // TODO history_truncate_file
     // https://tiswww.case.edu/php/chet/readline/history.html#IDX31
+    #[cfg(feature = "std")]
     fn save(&mut self, path: &Path) -> Result<()>; // FIXME Path vs AsRef<Path>
 
     /// Append new entries in the specified file.
     // Like [append_history](http://tiswww.case.edu/php/chet/readline/history.html#IDX30).
+    #[cfg(feature = "std")]
     fn append(&mut self, path: &Path) -> Result<()>; // FIXME Path vs AsRef<Path>
 
     /// Load the history from the specified file.
     ///
     /// # Errors
     /// Will return `Err` if path does not already exist or could not be read.
+    #[cfg(feature = "std")]
     fn load(&mut self, path: &Path) -> Result<()>; // FIXME Path vs AsRef<Path>
 
     /// Clear in-memory history
@@ -340,14 +344,17 @@ impl History for MemHistory {
         self.ignore_space = yes;
     }
 
+    #[cfg(feature = "std")]
     fn save(&mut self, _: &Path) -> Result<()> {
         unimplemented!();
     }
 
+    #[cfg(feature = "std")]
     fn append(&mut self, _: &Path) -> Result<()> {
         unimplemented!();
     }
 
+    #[cfg(feature = "std")]
     fn load(&mut self, _: &Path) -> Result<()> {
         unimplemented!();
     }
