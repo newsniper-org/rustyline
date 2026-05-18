@@ -82,13 +82,15 @@ std = ["alloc"]
 # the rest of the standard library. Intermediate tier between `std` and pure
 # no_std. Future no_std work (kash project requirement) will gate code with this.
 alloc = []
-custom-bindings = ["radix_trie"]
+custom-bindings = ["alloc", "radix_trie"]
 derive = ["rustyline-derive"]
-with-dirs = ["home"]
-with-file-history = []
-with-sqlite-history = ["rusqlite"]
-with-fuzzy = ["skim"]
-case_insensitive_history_search = ["regex"]
+# File system access (history file, dirs) inherently needs std.
+with-dirs = ["std", "home"]
+with-file-history = ["std"]
+with-sqlite-history = ["std", "rusqlite"]
+# Fuzzy completion (skim) and regex-based history search use std-only crates.
+with-fuzzy = ["std", "skim"]
+case_insensitive_history_search = ["std", "regex"]
 
 [[example]]
 name = "custom_key_bindings"
