@@ -74,7 +74,14 @@ rand = "0.10"
 assert_matches = "1.5"
 
 [features]
-default = ["custom-bindings", "with-dirs", "with-file-history"]
+default = ["std", "custom-bindings", "with-dirs", "with-file-history"]
+# `std` implies `alloc`, plus full standard-library functionality (file system,
+# environment, threading, OS interaction). This is the default.
+std = ["alloc"]
+# `alloc` enables heap-allocated containers (Vec, String, Box) without requiring
+# the rest of the standard library. Intermediate tier between `std` and pure
+# no_std. Future no_std work (kash project requirement) will gate code with this.
+alloc = []
 custom-bindings = ["radix_trie"]
 derive = ["rustyline-derive"]
 with-dirs = ["home"]
