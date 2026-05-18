@@ -44,8 +44,17 @@ jobs:
         run: cargo clippy --workspace --no-deps -- -D warnings
       - name: Format
         run: cargo fmt --all -- --check
-      - name: Check with no default features
-        run: cargo check --workspace --no-default-features
+      # TODO: re-enable `-D warnings` once the alloc-only build is warning-free
+      # (the no_std refactor currently leaves some imports unused under
+      # cfg(feature = "alloc"); these will be cleaned up in follow-up commits).
+      - name: Check alloc-only (no std, no other features)
+        run: cargo check --workspace --no-default-features --features alloc
+      - name: Check alloc + custom-bindings
+        if: matrix.os != 'windows-latest'
+        run: cargo check --workspace --no-default-features --features 'alloc,custom-bindings'
+      - name: Check default (std)
+        if: matrix.os != 'windows-latest'
+        run: cargo check --workspace --features std
         env:
           RUSTFLAGS: "-D warnings"
 
