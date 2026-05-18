@@ -2,9 +2,9 @@
 
 #[cfg(feature = "with-file-history")]
 use log::{debug, warn};
-use std::borrow::Cow;
-use std::collections::vec_deque;
-use std::collections::VecDeque;
+use alloc::borrow::Cow;
+use alloc::collections::vec_deque;
+use alloc::collections::VecDeque;
 #[cfg(feature = "with-file-history")]
 use std::fs::{File, OpenOptions};
 #[cfg(feature = "with-file-history")]

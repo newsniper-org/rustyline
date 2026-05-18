@@ -1,4 +1,4 @@
-use std::vec::IntoIter;
+use alloc::vec::IntoIter;
 
 use crate::completion::Completer;
 use crate::config::{CompletionType, Config, EditMode};

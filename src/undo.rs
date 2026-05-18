@@ -1,5 +1,5 @@
 //! Undo API
-use std::fmt::Debug;
+use core::fmt::Debug;
 
 use crate::keymap::RepeatCount;
 use crate::line_buffer::{ChangeListener, DeleteListener, Direction, LineBuffer, NoListener};

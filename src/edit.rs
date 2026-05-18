@@ -1,7 +1,7 @@
 //! Command processor
 
 use log::debug;
-use std::fmt;
+use core::fmt;
 use unicode_segmentation::UnicodeSegmentation as _;
 
 use super::{Context, Helper, Prompt, Result};

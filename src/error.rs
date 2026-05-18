@@ -2,7 +2,7 @@
 #[cfg(windows)]
 use std::char;
 use std::error::Error;
-use std::fmt;
+use core::fmt;
 use std::io;
 
 /// The error type for Rustyline errors that can arise from

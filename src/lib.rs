@@ -18,6 +18,9 @@
 //! ```
 #![warn(missing_docs)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+extern crate alloc;
 
 #[cfg(feature = "custom-bindings")]
 mod binding;
@@ -41,10 +44,10 @@ mod tty;
 mod undo;
 pub mod validate;
 
-use std::fmt;
+use core::fmt;
+use core::result;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
-use std::result;
 
 use log::debug;
 #[cfg(feature = "derive")]

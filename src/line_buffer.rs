@@ -1,11 +1,11 @@
 //! Line buffer with current cursor position
 use crate::keymap::{At, CharSearch, Movement, RepeatCount, Word};
 use crate::layout::Layout;
-use std::cmp::min;
-use std::fmt;
-use std::iter;
-use std::ops::{Deref, Index as _, Range};
-use std::string::Drain;
+use alloc::string::Drain;
+use core::cmp::min;
+use core::fmt;
+use core::iter;
+use core::ops::{Deref, Index as _, Range};
 use unicode_segmentation::UnicodeSegmentation as _;
 
 /// Default maximum buffer size for the line read
