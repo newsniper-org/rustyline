@@ -1,8 +1,9 @@
 //! Contains error type for handling I/O and Errno errors
 #[cfg(windows)]
-use std::char;
-use std::error::Error;
+use core::char;
+use core::error::Error;
 use core::fmt;
+#[cfg(feature = "std")]
 use std::io;
 
 /// The error type for Rustyline errors that can arise from
@@ -13,6 +14,7 @@ use std::io;
 #[non_exhaustive]
 pub enum ReadlineError {
     /// I/O Error
+    #[cfg(feature = "std")]
     Io(io::Error),
     /// EOF (VEOF / Ctrl-D)
     Eof,
@@ -37,6 +39,7 @@ pub enum ReadlineError {
 impl fmt::Display for ReadlineError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
+            #[cfg(feature = "std")]
             Self::Io(ref err) => err.fmt(f),
             Self::Eof => write!(f, "EOF"),
             Self::Interrupted => write!(f, "Interrupted"),
@@ -56,6 +59,7 @@ impl fmt::Display for ReadlineError {
 impl Error for ReadlineError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match *self {
+            #[cfg(feature = "std")]
             Self::Io(ref err) => Some(err),
             Self::Eof => None,
             Self::Interrupted => None,
@@ -121,6 +125,7 @@ impl fmt::Display for SignalError {
 #[cfg(unix)]
 impl Error for SignalError {}
 
+#[cfg(feature = "std")]
 impl From<io::Error> for ReadlineError {
     fn from(err: io::Error) -> Self {
         #[cfg(unix)]
@@ -135,6 +140,7 @@ impl From<io::Error> for ReadlineError {
     }
 }
 
+#[cfg(feature = "std")]
 impl From<io::ErrorKind> for ReadlineError {
     fn from(kind: io::ErrorKind) -> Self {
         Self::Io(io::Error::from(kind))
@@ -148,21 +154,21 @@ impl From<nix::Error> for ReadlineError {
     }
 }
 
-#[cfg(windows)]
+#[cfg(all(windows, feature = "std"))]
 impl From<char::DecodeUtf16Error> for ReadlineError {
     fn from(err: char::DecodeUtf16Error) -> Self {
         Self::Io(io::Error::new(io::ErrorKind::InvalidData, err))
     }
 }
 
-#[cfg(windows)]
-impl From<std::string::FromUtf8Error> for ReadlineError {
-    fn from(err: std::string::FromUtf8Error) -> Self {
+#[cfg(all(windows, feature = "std"))]
+impl From<alloc::string::FromUtf8Error> for ReadlineError {
+    fn from(err: alloc::string::FromUtf8Error) -> Self {
         Self::Io(io::Error::new(io::ErrorKind::InvalidData, err))
     }
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, feature = "std"))]
 impl From<fmt::Error> for ReadlineError {
     fn from(err: fmt::Error) -> Self {
         Self::Io(io::Error::other(err))
